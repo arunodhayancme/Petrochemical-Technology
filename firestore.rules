@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidLabUserCreate(data, docId) {
+      return data.keys().hasAll(['userId', 'fullName', 'email', 'occupation', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'fullName', 'email', 'occupation', 'createdAt'])
+        && data.userId is string
+        && data.userId == docId
+        && isValidId(data.userId)
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$')
+        && data.occupation is string
+        && data.occupation.size() >= 2
+        && data.occupation.size() <= 80
+        && data.createdAt == request.time;
+    }
+
+    // Registered Virtual Laboratory users (password-free onboarding with strict schema & anti-scraping guards).
+    // SECURITY NOTE: Password-free registration stores user profiles without Firebase Authentication.
+    // For production deployments handling sensitive PII or graded academic data, enable Firebase Authentication
+    // and restrict read/write to `request.auth != null && request.auth.uid == userId`.
+    match /users/{userId} {
+      // Allow single-document lookup by known userId, and strictly limit list queries to 1 document
+      // (used for duplicate-email checks and returning-user lookup; blocks bulk collection scraping).
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null && request.query.limit <= 1;
+
+      // Allow creating a new user profile only with exact blueprint schema, valid fields, and server timestamp
+      allow create: if isValidId(userId) && isValidLabUserCreate(incoming(), userId);
+
+      // Immutable user records: prevent overwriting or deleting existing user profiles from the client
+      allow update, delete: if false;
+    }
+  }
+}

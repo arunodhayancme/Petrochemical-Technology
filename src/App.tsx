@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { SessionManager, type UserSession } from './auth/SessionManager';
+import { WelcomePage } from './components/auth/WelcomePage';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { ExperimentWorkspace, type ExperimentTab } from './components/experiment/ExperimentWorkspace';
 import { HistoryView } from './components/history/HistoryView';
@@ -6,6 +8,7 @@ import { SidebarNav } from './components/layout/SidebarNav';
 import { TopHeader, type AppView } from './components/layout/TopHeader';
 import { SafetyView } from './components/safety/SafetyView';
 import { getExperimentById } from './data/experiments';
+import type { LabUser } from './firebase/FirebaseUserService';
 import type { ExperimentId, ExperimentRecord, StudentProfile } from './types/lab';
 import {
   createInitialRecord,
@@ -16,6 +19,7 @@ import {
 } from './utils/storage';
 
 export default function App() {
+  const [session, setSession] = useState<UserSession | null>(() => SessionManager.loadSession());
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [activeExperimentId, setActiveExperimentId] = useState<ExperimentId>(1);
   const [experimentTab, setExperimentTab] = useState<ExperimentTab>('sim');
@@ -33,6 +37,27 @@ export default function App() {
   useEffect(() => {
     saveAllExperimentRecords(records);
   }, [records]);
+
+  const handleAuthenticated = (user: LabUser) => {
+    const newSession = SessionManager.saveSession(user);
+    setSession(newSession);
+    setProfile((prev) => ({
+      ...prev,
+      studentName: prev.studentName.trim() ? prev.studentName : user.fullName,
+    }));
+    setActiveView('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLogout = () => {
+    SessionManager.clearSession();
+    setSession(null);
+    setMobileMenuOpen(false);
+  };
+
+  if (!session) {
+    return <WelcomePage onAuthenticated={handleAuthenticated} />;
+  }
 
   const handleNavigate = (
     view: AppView,
@@ -80,8 +105,10 @@ export default function App() {
       <TopHeader
         activeView={activeView}
         activeExperimentId={activeExperimentId}
+        session={session}
         onNavigate={(v, id) => handleNavigate(v, id, 'sim')}
         onToggleMobileMenu={() => setMobileMenuOpen((o) => !o)}
+        onLogout={handleLogout}
       />
 
       <div className="flex flex-1">

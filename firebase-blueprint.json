@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "LabUser": {
+      "title": "Virtual Laboratory User",
+      "description": "Registered student, faculty, research scholar, or lab technician accessing the Petrochemical Technology Virtual Laboratory.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Auto-generated Firestore document ID uniquely identifying the registered user record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "User's full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase email address of the user.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "occupation": {
+          "type": "string",
+          "description": "User occupation (Student, Faculty, Research Scholar, Lab Technician, or custom value).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when the user record was created."
+        }
+      },
+      "required": ["userId", "fullName", "email", "occupation", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "LabUser",
+      "description": "Registered Virtual Laboratory user profiles keyed by auto-generated Firestore document ID."
+    }
+  }
+}

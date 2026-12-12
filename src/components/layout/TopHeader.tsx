@@ -1,21 +1,27 @@
 import React from 'react';
 import { Menu } from 'lucide-react';
+import type { UserSession } from '../../auth/SessionManager';
 import type { ExperimentId } from '../../types/lab';
+import { UserProfile } from '../auth/UserProfile';
 
 export type AppView = 'dashboard' | 'experiment' | 'history' | 'safety';
 
 interface TopHeaderProps {
   activeView: AppView;
   activeExperimentId: ExperimentId;
+  session: UserSession;
   onNavigate: (view: AppView, expId?: ExperimentId) => void;
   onToggleMobileMenu: () => void;
+  onLogout: () => void;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
   activeView,
   activeExperimentId,
+  session,
   onNavigate,
   onToggleMobileMenu,
+  onLogout,
 }) => {
   return (
     <header className="no-print sticky top-0 z-30 bg-white border-b border-slate-200 px-4 lg:px-6 h-14 flex items-center justify-between gap-8">
@@ -78,15 +84,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         </button>
       </nav>
 
-      {/* Zone 3: 1 primary action */}
+      {/* Zone 3: Logged-in User Profile & Logout */}
       <div className="shrink-0">
-        <button
-          type="button"
-          onClick={() => onNavigate('experiment', activeExperimentId)}
-          className="px-3.5 py-2 text-xs font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          Open Exp {activeExperimentId}
-        </button>
+        <UserProfile session={session} onLogout={onLogout} />
       </div>
     </header>
   );

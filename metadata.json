@@ -1,0 +1,6 @@
+{
+  "name": "Petrochemical Technology Virtual Laboratory",
+  "description": "Interactive browser-based Chemical Engineering Virtual Laboratory for Course 24CHE05 (Petrochemical Technology) featuring 10 process simulations, calculations, graphs, assessments, and printable lab reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
